@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz ENEM · Disciplinas</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      background: #e8edf6;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .app {
+      max-width: 1100px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 2.6rem;
+      font-weight: 600;
+      color: #0a2647;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 0.25rem;
+    }
+
+    .subhead {
+      color: #1a3a6a;
+      border-bottom: 2px solid #b8cce0;
+      padding-bottom: 0.8rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-voltar {
+      background: #d6e2f2;
+      border: none;
+      border-radius: 40px;
+      padding: 0.4rem 1.4rem;
+      font-weight: 600;
+      color: #0a2647;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 0.95rem;
+      border: 1px solid #a0b8d4;
+    }
+
+    .btn-voltar:hover {
+      background: #c0d2e8;
+    }
+
+    /* GRADE DE DISCIPLINAS */
+    .grade-disciplinas {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.2rem;
+      margin: 2rem 0;
+    }
+
+    .card-disciplina {
+      background: #f5f9ff;
+      border-radius: 28px;
+      padding: 1.8rem 1rem;
+      text-align: center;
+      box-shadow: 0 8px 18px -8px rgba(10, 38, 71, 0.12);
+      border: 1px solid #c5d7ed;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #0a2647;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-disciplina:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 28px -12px rgba(10, 38, 71, 0.25);
+      border-color: #6a8fc0;
+      background: #eef5ff;
+    }
+
+    .card-disciplina .emoji {
+      font-size: 2.2rem;
+    }
+
+    .card-disciplina .area-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #3a5a7a;
+      background: #d6e2f2;
+      padding: 0.15rem 0.9rem;
+      border-radius: 40px;
+      margin-top: 4px;
+    }
+
+    /* ÁREA DO QUIZ */
+    .quiz-panel {
+      background: #f2f8ff;
+      backdrop-filter: blur(4px);
+      border-radius: 48px;
+      padding: 2rem 2rem 1.8rem;
+      box-shadow: 0 16px 40px -12px rgba(10, 38, 71, 0.2);
+      border: 1px solid #c5d7ed;
+      display: none;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .quiz-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .disciplina-titulo {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #0a2647;
+      margin-bottom: 0.3rem;
+    }
+
+    .sub-area {
+      color: #2a4a6a;
+      margin-bottom: 1.8rem;
+      font-weight: 500;
+      border-left: 4px solid #1a4b8c;
+      padding-left: 0.8rem;
+    }
+
+    .question-text {
+      font-size: 1.5rem;
+      line-height: 1.4;
+      background: #e8f0fc;
+      padding: 1.2rem 1.6rem;
+      border-radius: 32px;
+      border-left: 6px solid #1a4b8c;
+      margin-bottom: 1.8rem;
+      font-weight: 500;
+      color: #0a2647;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .option-btn {
+      background: #f5f9ff;
+      border: 2px solid #bed0e6;
+      border-radius: 60px;
+      padding: 0.9rem 1.8rem;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: #0a2647;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .option-btn .letter {
+      background: #c5d7ed;
+      width: 32px;
+      height: 32px;
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #0a2647;
+      flex-shrink: 0;
+    }
+
+    .option-btn:hover:not(.disabled-opt) {
+      background: #dce8f7;
+      border-color: #6a8fc0;
+      transform: scale(1.01);
+    }
+
+    .option-btn.correct {
+      background: #b8e0c8;
+      border-color: #1a7a3a;
+      box-shadow: 0 0 0 2px #1a7a3a55;
+    }
+    .option-btn.correct .letter {
+      background: #1a7a3a;
+      color: white;
+    }
+
+    .option-btn.wrong {
+      background: #f0c8c8;
+      border-color: #b33a3a;
+      box-shadow: 0 0 0 2px #b33a3a55;
+    }
+    .option-btn.wrong .letter {
+      background: #b33a3a;
+      color: white;
+    }
+
+    .option-btn.disabled-opt {
+      cursor: default;
+      opacity: 0.85;
+    }
+    .option-btn.disabled-opt:hover {
+      transform: none;
+    }
+
+    .feedback-box {
+      background: #dce8f7;
+      border-radius: 28px;
+      padding: 1.5rem 2rem;
+      border-left: 8px solid #1a4b8c;
+      margin: 1.2rem 0 1.5rem;
+      display: none;
+    }
+    .feedback-box.show {
+      display: block;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #0a2647;
+    }
+
+    .feedback-explication {
+      background: #eef5ff;
+      padding: 0.9rem 1.2rem;
+      border-radius: 24px;
+      margin-top: 6px;
+      line-height: 1.6;
+      color: #0a2647;
+    }
+
+    .feedback-explication strong {
+      color: #0a3a6a;
+    }
+
+    .nav-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn {
+      background: #f5f9ff;
+      border: 1px solid #a0b8d4;
+      border-radius: 60px;
+      padding: 0.7rem 2rem;
+      font-weight: 600;
+      font-size: 1rem;
+      color: #0a2647;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-primary {
+      background: #1a4b8c;
+      border-color: #1a4b8c;
+      color: white;
+      box-shadow: 0 6px 14px -8px #1a4b8c66;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #0f3a6e;
+      transform: scale(1.02);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-outline {
+      background: transparent;
+    }
+    .btn-outline:hover {
+      background: #dce8f7;
+      border-color: #6a8fc0;
+    }
+
+    .progress-indicator {
+      background: #c5d7ed;
+      padding: 0.3rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 500;
+      color: #0a2647;
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      color: #3a5a7a;
+      font-size: 0.8rem;
+      border-top: 1px solid #b8cce0;
+      padding-top: 1.2rem;
+    }
+
+    @media (max-width: 600px) {
+      .grade-disciplinas { grid-template-columns: 1fr 1fr; }
+      .question-text { font-size: 1.2rem; }
+      .quiz-panel { padding: 1.2rem; }
+      h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <h1>📘 Quiz ENEM</h1>
+    <div class="subhead">
+      <span>Escolha uma disciplina</span>
+      <span style="background:#d6e2f2; padding:0.2rem 1.2rem; border-radius:40px; color:#0a2647;">+250 questões</span>
+    </div>
+  </header>
+
+  <!-- GRADE -->
+  <div id="gradeContainer" class="grade-disciplinas"></div>
+
+  <!-- QUIZ -->
+  <div id="quizPanel" class="quiz-panel">
+    <button class="btn-voltar" id="btnVoltar">← Voltar</button>
+    <div class="disciplina-titulo" id="disciplinaTitulo">Matemática</div>
+    <div class="sub-area" id="subArea">Área: Matemática</div>
+
+    <div class="question-text" id="questionText">Carregando...</div>
+    <div class="options-grid" id="optionsContainer"></div>
+
+    <div class="feedback-box" id="feedbackBox">
+      <div class="feedback-title" id="feedbackTitle">✅ Resposta</div>
+      <div class="feedback-explication" id="feedbackExplication">Explicação.</div>
+    </div>
+
+    <div class="nav-controls">
+      <span class="progress-indicator" id="progressDisplay">1 / 10</span>
+      <div>
+        <button class="btn btn-outline" id="restartDisciplinaBtn">⟳ Recomeçar</button>
+        <button class="btn btn-primary" id="nextBtn">Próxima →</button>
+      </div>
+    </div>
+  </div>
+  <footer>Questões estilo ENEM · todas as áreas</footer>
+</div>
+
+<script>
+  (function() {
+    // ---------- BASE COM 10+ PERGUNTAS POR DISCIPLINA ----------
+    const questionsDB = {
+      "Língua Portuguesa": {
+        area: "Linguagens, Códigos e suas Tecnologias",
+        questions: [
+          { q: 'Em "Dom Casmurro", Bentinho é um narrador:', opts: ['Onisciente', 'Personagem', 'Observador', 'Testemunha'], correct: 1, exp: 'Narrador-personagem (1ª pessoa) que conta sua própria história.' },
+          { q: '"O vento beija as flores" é exemplo de:', opts: ['Metáfora', 'Prosopopeia', 'Metonímia', 'Sinestesia'], correct: 1, exp: 'Prosopopeia atribui características humanas ao vento.' },
+          { q: 'Pronome demonstrativo: ', opts: ['Ele', 'Este', 'Meu', 'Alguém'], correct: 1, exp: '"Este" indica posição em relação ao falante.' },
+          { q: '"Amor" é um:', opts: ['Adjetivo', 'Substantivo', 'Verbo', 'Advérbio'], correct: 1, exp: 'Substantivo abstrato que nomeia sentimento.' },
+          { q: 'Em "Maria foi ao mercado", "ao mercado" é:', opts: ['Objeto direto', 'Objeto indireto', 'Adjunto adverbial', 'Adjunto adnominal'], correct: 2, exp: 'Indica lugar: adjunto adverbial de lugar.' },
+          { q: 'Advérbio de intensidade:', opts: ['Bem', 'Muito', 'Aqui', 'Ontem'], correct: 1, exp: '"Muito" intensifica o sentido de um adjetivo/verbo.' },
+          { q: 'Crase em "àquela" é:', opts: ['Facultativa', 'Obrigatória', 'Proibida', 'Indica tempo'], correct: 1, exp: 'Preposição "a" + pronome "aquela" → crase obrigatória.' },
+          { q: 'Plural de "cidadão":', opts: ['Cidadãos', 'Cidadões', 'Cidadães', 'Cidadãos'], correct: 0, exp: 'Palavras terminadas em "-ão" podem ter plural em "-ãos".' },
+          { q: '"Fazem cinco anos" está:', opts: ['Correto', 'Incorreto', 'Facultativo', 'Raro'], correct: 1, exp: 'O correto é "Faz cinco anos" (verbo impessoal).' },
+          { q: 'Em "Ele mesmo fez", "mesmo" é:', opts: ['Pronome', 'Advérbio', 'Conjunção', 'Preposição'], correct: 0, exp: '"Mesmo" é pronome enfático nesse contexto.' },
+          { q: 'A palavra "felizmente" é:', opts: ['Adjetivo', 'Advérbio', 'Substantivo', 'Verbo'], correct: 1, exp: '"Felizmente" é advérbio de modo/afirmação.' },
+          { q: 'O vocábulo "inter" é um:', opts: ['Prefixo', 'Sufixo', 'Radical', 'Desinência'], correct: 0, exp: '"Inter" é prefixo que indica "entre" ou "no meio".' }
+        ]
+      },
+      "Literatura": {
+        area: "Linguagens, Códigos e suas Tecnologias",
+        questions: [
+          { q: 'Romantismo brasileiro valorizou:', opts: ['Racionalismo', 'Liberdade formal', 'Objetividade', 'Parnasianismo'], correct: 1, exp: 'O Romantismo exaltou a liberdade e a subjetividade.' },
+          { q: '"Vidas Secas" é do:', opts: ['Modernismo', 'Naturalismo', 'Realismo', 'Regionalismo'], correct: 3, exp: 'Obra do Regionalismo (2ª fase modernista).' },
+          { q: 'Autor de "O Cortiço":', opts: ['Machado', 'Aluísio Azevedo', 'José de Alencar', 'Manuel Bandeira'], correct: 1, exp: 'Aluísio Azevedo é o autor naturalista de "O Cortiço".' },
+          { q: '"Grande Sertão: Veredas" é de:', opts: ['Guimarães Rosa', 'Graciliano', 'Clarice', 'Drummond'], correct: 0, exp: 'João Guimarães Rosa é o autor da obra.' },
+          { q: '"No meio do caminho" é de:', opts: ['Drummond', 'Bandeira', 'Bilac', 'Mário'], correct: 0, exp: 'Carlos Drummond de Andrade escreveu o famoso poema.' },
+          { q: 'Arcadismo valorizava:', opts: ['Vida simples e natureza', 'Idealização do amor', 'Nacionalismo', 'Subjetividade'], correct: 0, exp: 'O Arcadismo pregava o bucolismo e a vida campestre.' },
+          { q: '"Macunaíma" é do:', opts: ['Romantismo', 'Modernismo', 'Realismo', 'Barroco'], correct: 1, exp: 'Mário de Andrade escreveu "Macunaíma" no Modernismo.' },
+          { q: 'Autora de "A Hora da Estrela":', opts: ['Clarice Lispector', 'Cecília Meireles', 'Adélia Prado', 'Hilda Hilst'], correct: 0, exp: 'Clarice Lispector é autora da obra.' },
+          { q: 'O Barroco no Brasil tem como principal autor:', opts: ['Gregório de Matos', 'José de Alencar', 'Machado', 'Olavo Bilac'], correct: 0, exp: 'Gregório de Matos é o principal representante do Barroco brasileiro.' },
+          { q: '"Morte e Vida Severina" é de:', opts: ['João Cabral', 'Drummond', 'Bandeira', 'Vinicius'], correct: 0, exp: 'João Cabral de Melo Neto é o autor do poema dramático.' },
+          { q: 'O Simbolismo valorizava:', opts: ['Objetividade', 'Musicalidade', 'Racionalidade', 'Descritivismo'], correct: 1, exp: 'O Simbolismo priorizava a musicalidade e a sugestão.' },
+          { q: 'O Parnasianismo é conhecido por:', opts: ['Poesia social', 'Arte pela arte', 'Liberdade formal', 'Subjetividade'], correct: 1, exp: 'O Parnasianismo defendeu a "arte pela arte" e o formalismo.' }
+        ]
+      },
+      "Inglês": {
+        area: "Linguagens, Códigos e suas Tecnologias",
+        questions: [
+          { q: 'Past Continuous: She ___ when I arrived.', opts: ['sings', 'sang', 'was singing', 'has sung'], correct: 2, exp: '"Was singing" é passado contínuo.' },
+          { q: 'Antônimo de "cheap":', opts: ['Expensive', 'Tall', 'Short', 'Light'], correct: 0, exp: '"Expensive" é o oposto de "cheap".' },
+          { q: 'Possessive adjective: "This is ___ book."', opts: ['my', 'mine', 'I', 'me'], correct: 0, exp: '"My" é adjetivo possessivo antes do substantivo.' },
+          { q: 'Past participle de "write":', opts: ['Wrote', 'Written', 'Writed', 'Writing'], correct: 1, exp: 'O particípio passado de "write" é "written".' },
+          { q: 'Modal verb:', opts: ['Can', 'Want', 'Like', 'Go'], correct: 0, exp: '"Can" é um verbo modal.' },
+          { q: '"I am going to study" significa:', opts: ['Eu vou estudar', 'Estou estudando', 'Estudei', 'Estudarei'], correct: 0, exp: '"Going to" indica futuro próximo.' },
+          { q: 'Plural de "child":', opts: ['Childs', 'Children', 'Childrens', 'Childes'], correct: 1, exp: 'Plural irregular: child → children.' },
+          { q: 'Simple Past de "go":', opts: ['Goed', 'Went', 'Gone', 'Going'], correct: 1, exp: '"Went" é o passado de "go".' },
+          { q: 'Present Perfect: "She ___ to London."', opts: ['go', 'went', 'has gone', 'is going'], correct: 2, exp: '"Has gone" é Present Perfect (ação concluída).' },
+          { q: 'Comparative de "good":', opts: ['Gooder', 'Better', 'Best', 'More good'], correct: 1, exp: '"Better" é o comparativo de "good".' },
+          { q: 'Superlative de "big":', opts: ['Bigger', 'Biggest', 'More big', 'Most big'], correct: 1, exp: '"Biggest" é o superlativo de "big".' },
+          { q: 'Which is a preposition?', opts: ['Run', 'In', 'Happy', 'Quickly'], correct: 1, exp: '"In" é uma preposição de lugar.' }
+        ]
+      },
+      "Espanhol": {
+        area: "Linguagens, Códigos e suas Tecnologias",
+        questions: [
+          { q: 'Sinónimo de "rápido":', opts: ['Lento', 'Veloz', 'Tranquilo', 'Pesado'], correct: 1, exp: '"Veloz" es sinónimo de "rápido".' },
+          { q: 'Adjetivo en "Ella es amable":', opts: ['Ella', 'amable', 'muy', 'es'], correct: 1, exp: '"Amable" califica a "Ella".' },
+          { q: 'Opuesto de "alto":', opts: ['Bajo', 'Largo', 'Ancho', 'Delgado'], correct: 0, exp: 'El antónimo de "alto" es "bajo".' },
+          { q: '"Ellos ___ a la escuela."', opts: ['va', 'vamos', 'van', 'vais'], correct: 2, exp: '"Van" es la conjugación para "ellos".' },
+          { q: 'Género de "mano":', opts: ['Masculino', 'Femenino', 'Neutro', 'Variable'], correct: 1, exp: '"Mano" es femenina aunque termine en "o".' },
+          { q: '"Dar una vuelta" significa:', opts: ['Pasear', 'Correr', 'Saltar', 'Caer'], correct: 0, exp: 'Significa dar un paseo.' },
+          { q: 'Verbo "tener" para "yo":', opts: ['Tengo', 'Tienes', 'Tiene', 'Tenemos'], correct: 0, exp: '"Yo tengo" es la forma correcta.' },
+          { q: 'Pretérito perfecto de "hablar":', opts: ['Habló', 'Ha hablado', 'Habla', 'Hablará'], correct: 1, exp: '"Ha hablado" es pretérito perfecto compuesto.' },
+          { q: 'Futuro de "comer" para "nosotros":', opts: ['Comemos', 'Comeremos', 'Comimos', 'Comeríamos'], correct: 1, exp: '"Comeremos" es futuro de "nosotros".' },
+          { q: 'Imperfecto de "ser" para "yo":', opts: ['Soy', 'Era', 'Fui', 'Seré'], correct: 1, exp: '"Era" es el imperfecto de "ser".' },
+          { q: 'Artículo definido neutro:', opts: ['El', 'La', 'Lo', 'Los'], correct: 2, exp: '"Lo" es el artículo neutro en español.' },
+          { q: 'Palabra aguda con tilde:', opts: ['Árbol', 'Café', 'Fácil', 'Público'], correct: 1, exp: '"Café" es aguda terminada en vocal, lleva tilde.' }
+        ]
+      },
+      "Artes": {
+        area: "Linguagens, Códigos e suas Tecnologias",
+        questions: [
+          { q: 'Van Gogh é associado ao:', opts: ['Expressionismo', 'Impressionismo', 'Cubismo', 'Surrealismo'], correct: 1, exp: 'Van Gogh é um grande nome do pós-impressionismo.' },
+          { q: 'Técnica com gema de ovo:', opts: ['Afresco', 'Têmpera', 'Óleo', 'Aquarela'], correct: 1, exp: 'A têmpera usa gema de ovo como aglutinante.' },
+          { q: 'Tarsila do Amaral é conhecida por:', opts: ['Abstração', 'Antropofagia', 'Barroco', 'Neoclássico'], correct: 1, exp: 'Tarsila foi uma das principais artistas do Modernismo e antropofagia.' },
+          { q: 'Renascimento valorizava:', opts: ['Simetria e racionalidade', 'Emoção', 'Religiosidade', 'Subjetividade'], correct: 0, exp: 'O Renascimento valorizava a simetria e a razão.' },
+          { q: '"Guernica" de Picasso retrata:', opts: ['Guerra Civil Espanhola', 'Revolução Francesa', 'Segunda Guerra', 'Colonização'], correct: 0, exp: 'A obra retrata os horrores da Guerra Civil Espanhola.' },
+          { q: 'Cinema é uma arte:', opts: ['Plástica', 'Cênica', 'Audiovisual', 'Literária'], correct: 2, exp: 'O cinema combina imagem e som (audiovisual).' },
+          { q: 'Capoeira combina:', opts: ['Dança e luta', 'Música e teatro', 'Pintura e escultura', 'Literatura e filosofia'], correct: 0, exp: 'Capoeira é uma expressão que mistura dança, luta e ritmos.' },
+          { q: 'Arte contemporânea caracteriza-se por:', opts: ['Suportes tradicionais', 'Experimentação', 'Realismo', 'Clacissismo'], correct: 1, exp: 'A arte contemporânea é marcada pela experimentação e pluralidade.' },
+          { q: 'O Rococó é um estilo:', opts: ['Palaciano', 'Camponês', 'Religioso', 'Militar'], correct: 0, exp: 'O Rococó é um estilo decorativo e palaciano.' },
+          { q: 'O expressionismo alemão teve como característica:', opts: ['Cores vibrantes e distorção', 'Harmonia', 'Realismo', 'Neoclassicismo'], correct: 0, exp: 'O expressionismo usava cores vibrantes e formas distorcidas.' },
+          { q: 'A arte indígena brasileira utiliza principalmente:', opts: ['Tinta a óleo', 'Pigmentos naturais', 'Aquarela', 'Acrílico'], correct: 1, exp: 'Os indígenas utilizam pigmentos naturais em suas pinturas.' },
+          { q: 'O surrealismo inspira-se em:', opts: ['Sonhos', 'Realidade', 'Mitologia', 'Política'], correct: 0, exp: 'O surrealismo tem forte influência dos sonhos e do inconsciente.' }
+        ]
+      },
+      "Educação Física": {
+        area: "Linguagens, Códigos e suas Tecnologias",
+        questions: [
+          { q: 'No voleibol, toques por equipe:', opts: ['2', '3', '4', '5'], correct: 1, exp: 'São permitidos até 3 toques por equipe.' },
+          { q: 'Cesta de 3 pontos no basquete distância:', opts: ['4,5m', '5,8m', '6,75m', '7,2m'], correct: 2, exp: 'A linha de 3 pontos está a 6,75m.' },
+          { q: 'Judô tem como objetivo:', opts: ['Derrotar no chão', 'Nocaute', 'Maracar pontos', 'Correr mais'], correct: 0, exp: 'O Judô visa projetar o adversário ao solo.' },
+          { q: 'Alongamento estático recomendado:', opts: ['Antes do exercício', 'Após', 'Durante', 'Não recomendado'], correct: 1, exp: 'O alongamento estático é indicado após a atividade.' },
+          { q: 'Jogadores por time no futebol:', opts: ['9', '10', '11', '12'], correct: 2, exp: 'Cada time de futebol tem 11 jogadores em campo.' },
+          { q: 'Ginástica artística envolve:', opts: ['Solo e aparelhos', 'Dança', 'Alongamento', 'Lutas'], correct: 0, exp: 'A ginástica artística inclui apresentações no solo e em aparelhos.' },
+          { q: 'Natação é recomendada para:', opts: ['Asma', 'Problemas cardíacos', 'Lesões articulares', 'Todos os acima'], correct: 3, exp: 'A natação é uma atividade de baixo impacto, recomendada para diversos casos.' },
+          { q: 'O handebol é jogado com:', opts: ['Mãos', 'Pés', 'Raquete', 'Taco'], correct: 0, exp: 'Handebol é jogado com as mãos, passando e arremessando a bola.' },
+          { q: 'No atletismo, a prova de 100m é:', opts: ['Fundo', 'Meio-fundo', 'Velocidade', 'Revezamento'], correct: 2, exp: 'Os 100m rasos são uma prova de velocidade.' },
+          { q: 'A capoeira é considerada:', opts: ['Luta', 'Dança', 'Patrimônio cultural', 'Todas as anteriores'], correct: 3, exp: 'A capoeira é luta, dança e patrimônio cultural brasileiro.' },
+          { q: 'O xadrez é um esporte de:', opts: ['Força', 'Velocidade', 'Estratégia', 'Resistência'], correct: 2, exp: 'O xadrez é um esporte mental que exige estratégia.' },
+          { q: 'A flexibilidade é importante para:', opts: ['Prevenção de lesões', 'Força', 'Resistência', 'Velocidade'], correct: 0, exp: 'A flexibilidade ajuda a prevenir lesões e melhora a amplitude de movimento.' }
+        ]
+      },
+      "Tecnologias da Informação": {
+        area: "Linguagens, Códigos e suas Tecnologias",
+        questions: [
+          { q: 'Linguagem para front-end:', opts: ['Python', 'JavaScript', 'C++', 'Java'], correct: 1, exp: 'JavaScript é a principal linguagem para front-end.' },
+          { q: 'HTML significa:', opts: ['Hyper Text Markup Language', 'High Tech Modern Language', 'Hyperlink Markup Language', 'Home Tool Markup Language'], correct: 0, exp: 'HTML = Hyper Text Markup Language.' },
+          { q: 'Sistema operacional gerencia:', opts: ['Hardware e software', 'Apenas hardware', 'Apenas software', 'Arquivos'], correct: 0, exp: 'O SO gerencia recursos de hardware e software.' },
+          { q: 'Linguagem orientada a objetos:', opts: ['C', 'SQL', 'Java', 'HTML'], correct: 2, exp: 'Java é uma linguagem orientada a objetos.' },
+          { q: 'Firewall é um sistema de:', opts: ['Segurança de rede', 'Vírus', 'Edição de texto', 'Hardware'], correct: 0, exp: 'Firewall controla o tráfego de rede para segurança.' },
+          { q: 'Cloud computing é:', opts: ['Computação em nuvem', 'Computação local', 'Computação quântica', 'Paralela'], correct: 0, exp: 'Cloud computing é a computação em nuvem.' },
+          { q: 'Algoritmo é uma sequência de:', opts: ['Passos para resolver um problema', 'Hardware', 'Vírus', 'Linguagem'], correct: 0, exp: 'Algoritmo é uma sequência finita de instruções.' },
+          { q: 'O que é um banco de dados?', opts: ['Conjunto organizado de dados', 'Programa de computador', 'Vírus', 'Hardware'], correct: 0, exp: 'Banco de dados é um conjunto de dados organizados.' },
+          { q: 'SQL é usado para:', opts: ['Consultar bancos de dados', 'Programar aplicativos', 'Desenhar interfaces', 'Editar imagens'], correct: 0, exp: 'SQL é uma linguagem para consulta e manipulação de dados.' },
+          { q: 'Criptografia é usada para:', opts: ['Proteger dados', 'Acelerar sistemas', 'Editar textos', 'Criar vírus'], correct: 0, exp: 'Criptografia protege dados através de codificação.' },
+          { q: 'A Internet é uma rede de:', opts: ['Computadores interconectados', 'Televisões', 'Rádios', 'Celulares'], correct: 0, exp: 'A internet é uma rede global de computadores interconectados.' },
+          { q: 'O que é um navegador?', opts: ['Programa para acessar a web', 'Sistema operacional', 'Banco de dados', 'Linguagem de programação'], correct: 0, exp: 'Navegador é um software para acessar páginas web.' }
+        ]
+      },
+      "História": {
+        area: "Ciências Humanas e suas Tecnologias",
+        questions: [
+          { q: 'Queda do Muro de Berlim (1989):', opts: ['Fim da Guerra Fria', 'Início UE', 'Expansão comunismo', 'Independência Alemanha'], correct: 0, exp: 'A queda do muro simbolizou o fim da Guerra Fria.' },
+          { q: 'Revolução Francesa começou em:', opts: ['1776', '1789', '1799', '1800'], correct: 1, exp: 'A Revolução Francesa teve início em 1789.' },
+          { q: 'Descobrimento do Brasil (1500):', opts: ['1492', '1500', '1498', '1502'], correct: 1, exp: 'O Brasil foi descoberto em 1500 por Cabral.' },
+          { q: 'Independência do Brasil (1822):', opts: ['1820', '1822', '1824', '1830'], correct: 1, exp: 'A Independência foi proclamada em 7 de setembro de 1822.' },
+          { q: 'Segunda Guerra Mundial terminou em:', opts: ['1944', '1945', '1946', '1947'], correct: 1, exp: 'A Segunda Guerra terminou em 1945.' },
+          { q: 'Renascimento valorizava:', opts: ['Teocracia', 'Antropocentrismo', 'Feudalismo', 'Misticismo'], correct: 1, exp: 'O Renascimento valorizou o antropocentrismo.' },
+          { q: 'Inconfidência Mineira era:', opts: ['Republicana', 'Monarquista', 'Escravocrata', 'Religiosa'], correct: 0, exp: 'Foi um movimento republicano e separatista.' },
+          { q: 'Revolução Industrial começou na:', opts: ['Inglaterra', 'França', 'Alemanha', 'EUA'], correct: 0, exp: 'A Revolução Industrial teve início na Inglaterra.' },
+          { q: 'O Iluminismo defendia a:', opts: ['Razão', 'Fé', 'Tradição', 'Monarquia absoluta'], correct: 0, exp: 'O Iluminismo valorizava a razão e a ciência.' },
+          { q: 'A União Europeia foi criada em:', opts: ['1945', '1957', '1992', '2000'], correct: 2, exp: 'A UE foi oficialmente criada em 1992 com o Tratado de Maastricht.' },
+          { q: 'A Guerra Fria foi um conflito entre:', opts: ['EUA e URSS', 'França e Alemanha', 'Inglaterra e Espanha', 'Brasil e Argentina'], correct: 0, exp: 'A Guerra Fria foi a disputa geopolítica entre EUA e URSS.' },
+          { q: 'O feudalismo baseava-se em:', opts: ['Relações de suserania', 'Comércio', 'Indústria', 'Democracia'], correct: 0, exp: 'O feudalismo baseava-se em relações de suserania e vassalagem.' }
+        ]
+      },
+      "Geografia": {
+        area: "Ciências Humanas e suas Tecnologias",
+        questions: [
+          { q: 'El Niño é o aquecimento do Pacífico:', opts: ['Equatorial', 'Sul', 'Norte', 'Central'], correct: 0, exp: 'El Niño é o aquecimento das águas do Pacífico equatorial.' },
+          { q: 'Maior biodiversidade do Brasil:', opts: ['Caatinga', 'Cerrado', 'Mata Atlântica', 'Amazônia'], correct: 3, exp: 'A Amazônia é o bioma com maior biodiversidade.' },
+          { q: 'Ozônio concentra-se na:', opts: ['Troposfera', 'Estratosfera', 'Mesosfera', 'Termosfera'], correct: 1, exp: 'A camada de ozônio está na estratosfera.' },
+          { q: 'IDH significa:', opts: ['Índice de Desenvolvimento Humano', 'Índice de Desigualdade', 'Índice de Densidade', 'Índice de Desmatamento'], correct: 0, exp: 'IDH mede desenvolvimento humano (saúde, educação, renda).' },
+          { q: 'Urbanização intensificou-se no Brasil em:', opts: ['1940', '1950', '1960', '1970'], correct: 2, exp: 'A urbanização se intensificou na década de 1960.' },
+          { q: 'Globalização é:', opts: ['Integração econômica', 'Isolamento', 'Regionalização', 'Autossuficiência'], correct: 0, exp: 'A globalização promove integração econômica e cultural.' },
+          { q: 'Agricultura familiar produz:', opts: ['Maior parte dos alimentos', 'Maior parte das exportações', 'Só commodities', 'Só orgânicos'], correct: 0, exp: 'A agricultura familiar é responsável pela maior parte dos alimentos.' },
+          { q: 'Brasil é um país:', opts: ['Desenvolvido', 'Emergente', 'Subdesenvolvido', 'Industrializado'], correct: 1, exp: 'O Brasil é considerado um país emergente (em desenvolvimento).' },
+          { q: 'A terra é dividida em:', opts: ['5 continentes', '6 continentes', '7 continentes', '8 continentes'], correct: 2, exp: 'Geograficamente, a Terra é dividida em 7 continentes.' },
+          { q: 'A maior floresta do mundo é a:', opts: ['Amazônia', 'Congo', 'Taiga', 'Mata Atlântica'], correct: 0, exp: 'A Amazônia é a maior floresta tropical do mundo.' },
+          { q: 'O clima tropical é caracterizado por:', opts: ['Altas temperaturas', 'Baixas temperaturas', 'Neve', 'Secas extremas'], correct: 0, exp: 'O clima tropical apresenta altas temperaturas durante todo o ano.' },
+          { q: 'Os oceanos cobrem cerca de:', opts: ['50%', '60%', '70%', '80%'] , correct: 2, exp: 'Os oceanos cobrem aproximadamente 70% da superfície terrestre.' }
+        ]
+      },
+      "Filosofia": {
+        area: "Ciências Humanas e suas Tecnologias",
+        questions: [
+          { q: '"A essência do homem é o conjunto de relações sociais" –:', opts: ['Platão', 'Marx', 'Sartre', 'Nietzsche'], correct: 1, exp: 'Marx desenvolveu essa ideia no materialismo histórico.' },
+          { q: '"Cogito ergo sum" é de:', opts: ['Descartes', 'Kant', 'Hume', 'Locke'], correct: 0, exp: 'Descartes formulou "Penso, logo existo".' },
+          { q: 'Teoria das Ideias é de:', opts: ['Platão', 'Aristóteles', 'Sócrates', 'Pitágoras'], correct: 0, exp: 'Platão criou a Teoria das Ideias (ou Formas).' },
+          { q: 'Existencialismo de Sartre defende:', opts: ['A existência precede a essência', 'A essência precede a existência', 'Não há existência', 'Existência determinada'], correct: 0, exp: 'Para Sartre, "a existência precede a essência".' },
+          { q: 'Método socrático baseava-se em:', opts: ['Perguntas e diálogo', 'Observação', 'Experimentos', 'Escrita'], correct: 0, exp: 'Sócrates usava o diálogo para levar ao conhecimento.' },
+          { q: 'Kant é conhecido pela filosofia:', opts: ['Empirista', 'Racionalista', 'Crítica', 'Existencialista'], correct: 2, exp: 'Kant desenvolveu a filosofia crítica.' },
+          { q: 'Mito da Caverna é de:', opts: ['Platão', 'Aristóteles', 'Sócrates', 'Pitágoras'], correct: 0, exp: 'O Mito da Caverna é uma alegoria de Platão sobre o conhecimento.' },
+          { q: 'Nietzsche criticou a:', opts: ['Moral cristã', 'Democracia', 'Ciência', 'Arte'], correct: 0, exp: 'Nietzsche fez uma forte crítica à moral cristã.' },
+          { q: 'Filosofia política de Maquiavel:', opts: ['O príncipe', 'A República', 'O contrato social', 'A política'], correct: 0, exp: 'Maquiavel escreveu "O Príncipe", tratado sobre poder.' },
+          { q: 'O empirismo defende que o conhecimento vem:', opts: ['Da razão', 'Da experiência', 'Da fé', 'Da intuição'], correct: 1, exp: 'O empirismo afirma que o conhecimento vem da experiência sensorial.' },
+          { q: 'O racionalismo defende que o conhecimento vem:', opts: ['Da razão', 'Da experiência', 'Da fé', 'Da intuição'], correct: 0, exp: 'O racionalismo afirma que o conhecimento vem da razão.' },
+          { q: 'A ética de Aristóteles é baseada na:', opts: ['Virtude', 'Prazer', 'Dever', 'Utilidade'], correct: 0, exp: 'Aristóteles desenvolveu uma ética das virtudes.' }
+        ]
+      },
+      "Sociologia": {
+        area: "Ciências Humanas e suas Tecnologias",
+        questions: [
+          { q: 'Anomia em Durkheim é:', opts: ['Falta de normas', 'Harmonia', 'Divisão do trabalho', 'Solidariedade'], correct: 0, exp: 'Anomia é a ausência de normas sociais.' },
+          { q: 'Mais-valia é um conceito de:', opts: ['Marx', 'Weber', 'Durkheim', 'Comte'], correct: 0, exp: 'Mais-valia é um conceito central em Marx.' },
+          { q: 'Ação social é um conceito de:', opts: ['Weber', 'Marx', 'Durkheim', 'Comte'], correct: 0, exp: 'Weber desenvolveu o conceito de ação social.' },
+          { q: 'Solidariedade mecânica é de:', opts: ['Durkheim', 'Weber', 'Marx', 'Comte'], correct: 0, exp: 'Durkheim desenvolveu o conceito de solidariedade mecânica.' },
+          { q: 'O capitalismo para Marx é:', opts: ['Explorador', 'Justo', 'Natural', 'Eterno'], correct: 0, exp: 'Marx criticou o capitalismo como sistema explorador.' },
+          { q: 'Weber estudou a relação entre:', opts: ['Ética protestante e capitalismo', 'Classe e luta', 'Anomia e suicídio', 'Poder e política'], correct: 0, exp: 'Weber analisou a relação entre ética protestante e capitalismo.' },
+          { q: 'A sociologia surgiu no século:', opts: ['XVIII', 'XIX', 'XX', 'XXI'], correct: 1, exp: 'A sociologia surgiu no século XIX com Comte.' },
+          { q: 'Comte é considerado o pai da:', opts: ['Sociologia', 'Filosofia', 'Psicologia', 'Antropologia'], correct: 0, exp: 'Auguste Comte é considerado o pai da sociologia.' },
+          { q: 'Classe social para Marx é definida por:', opts: ['Relação com os meios de produção', 'Renda', 'Educação', 'Poder político'], correct: 0, exp: 'Marx define classe pela relação com os meios de produção.' },
+          { q: 'O movimento social é uma ação:', opts: ['Coletiva', 'Individual', 'Política', 'Econômica'], correct: 0, exp: 'Movimento social é uma ação coletiva em busca de mudanças.' },
+          { q: 'A família é considerada uma instituição:', opts: ['Social', 'Política', 'Econômica', 'Religiosa'], correct: 0, exp: 'A família é uma instituição social fundamental.' },
+          { q: 'A cultura é definida como:', opts: ['Conjunto de valores e práticas', 'Apenas arte', 'Apenas religião', 'Apenas língua'], correct: 0, exp: 'Cultura é o conjunto de valores, crenças, práticas e símbolos.' }
+        ]
+      },
+      "Biologia": {
+        area: "Ciências da Natureza e suas Tecnologias",
+        questions: [
+          { q: 'Fotossíntese ocorre no:', opts: ['Mitocôndria', 'Cloroplasto', 'Ribossomo', 'Lisossomo'], correct: 1, exp: 'A fotossíntese ocorre no cloroplasto.' },
+          { q: 'Respiração celular ocorre na:', opts: ['Mitocôndria', 'Cloroplasto', 'Ribossomo', 'Lisossomo'], correct: 0, exp: 'A respiração celular ocorre na mitocôndria.' },
+          { q: 'DNA é encontrado no:', opts: ['Núcleo', 'Citoplasma', 'Membrana', 'Parede celular'], correct: 0, exp: 'O DNA está localizado no núcleo da célula.' },
+          { q: 'O coração humano tem:', opts: ['2 cavidades', '3 cavidades', '4 cavidades', '5 cavidades'], correct: 2, exp: 'O coração humano possui 4 cavidades (2 átrios e 2 ventrículos).' },
+          { q: 'O sistema nervoso é dividido em:', opts: ['Central e periférico', 'Simpático e parassimpático', 'Motor e sensitivo', 'Cerebral e espinhal'], correct: 0, exp: 'O sistema nervoso divide-se em central e periférico.' },
+          { q: 'A fotossíntese produz:', opts: ['Oxigênio e glicose', 'Gás carbônico e água', 'Energia e calor', 'Proteínas e lipídios'], correct: 0, exp: 'A fotossíntese produz glicose e oxigênio.' },
+          { q: 'O esqueleto humano tem aproximadamente:', opts: ['100 ossos', '200 ossos', '300 ossos', '400 ossos'], correct: 1, exp: 'O esqueleto humano adulto tem cerca de 206 ossos.' },
+          { q: 'A digestão começa na:', opts: ['Boca', 'Estômago', 'Intestino', 'Esôfago'], correct: 0, exp: 'A digestão começa na boca com a mastigação e saliva.' },
+          { q: 'O coração bombeia sangue para:', opts: ['Pulmões e corpo', 'Apenas pulmões', 'Apenas corpo', 'Fígado e rins'], correct: 0, exp: 'O coração bombeia sangue para os pulmões e todo o corpo.' },
+          { q: 'A genética estuda:', opts: ['Hereditariedade', 'Evolução', 'Ecologia', 'Anatomia'], correct: 0, exp: 'A genética estuda a hereditariedade e a variação genética.' },
+          { q: 'Os vírus são considerados:', opts: ['Seres vivos', 'Não vivos', 'Parcialmente vivos', 'Bactérias'], correct: 2, exp: 'Os vírus são considerados organismos parcialmente vivos.' },
+          { q: 'O sistema imunológico combate:', opts: ['Doenças', 'Calor', 'Frio', 'Fome'], correct: 0, exp: 'O sistema imunológico protege o corpo contra doenças.' }
+        ]
+      },
+      "Química": {
+        area: "Ciências da Natureza e suas Tecnologias",
+        questions: [
+          { q: 'NOx do oxigênio na água (H₂O):', opts: ['-1', '-2', '0', '+1'], correct: 1, exp: 'Na água, o oxigênio tem NOx -2.' },
+          { q: 'O pH de uma solução ácida é:', opts: ['Menor que 7', 'Maior que 7', 'Igual a 7', 'Zero'], correct: 0, exp: 'Soluções ácidas têm pH menor que 7.' },
+          { q: 'Fórmula da água:', opts: ['H₂O', 'CO₂', 'NaCl', 'HCl'], correct: 0, exp: 'A fórmula molecular da água é H₂O.' },
+          { q: 'O sal de cozinha é:', opts: ['NaCl', 'KCl', 'CaCl₂', 'MgCl₂'], correct: 0, exp: 'O sal de cozinha é cloreto de sódio (NaCl).' },
+          { q: 'A tabela periódica organiza os elementos por:', opts: ['Número atômico', 'Massa atômica', 'Valência', 'Raio atômico'], correct: 0, exp: 'A tabela periódica organiza os elementos por número atômico.' },
+          { q: 'A molécula de oxigênio é:', opts: ['O₂', 'O₃', 'O', 'O₄'], correct: 0, exp: 'A molécula de oxigênio é diatômica (O₂).' },
+          { q: 'O que é uma ligação iônica?', opts: ['Transferência de elétrons', 'Compartilhamento de elétrons', 'Atração nuclear', 'Força de van der Waals'], correct: 0, exp: 'Ligação iônica é a transferência de elétrons entre átomos.' },
+          { q: 'O gás carbônico tem fórmula:', opts: ['CO₂', 'CO', 'C₂O', 'CO₃'], correct: 0, exp: 'A fórmula do gás carbônico é CO₂.' },
+          { q: 'A química orgânica estuda compostos de:', opts: ['Carbono', 'Oxigênio', 'Nitrogênio', 'Enxofre'], correct: 0, exp: 'A química orgânica estuda compostos que contêm carbono.' },
+          { q: 'A fermentação produz:', opts: ['Etanol', 'Ácido acético', 'Metano', 'Amoníaco'], correct: 0, exp: 'A fermentação alcoólica produz etanol e CO₂.' },
+          { q: 'O número de Avogadro é:', opts: ['6,02 × 10²³', '6,02 × 10²⁴', '6,02 × 10²²', '6,02 × 10²⁵'], correct: 0, exp: 'O número de Avogadro é 6,02 × 10²³.' },
+          { q: 'A eletronegatividade é maior no:', opts: ['Flúor', 'Oxigênio', 'Cloro', 'Nitrogênio'], correct: 0, exp: 'O flúor é o elemento mais eletronegativo.' }
+        ]
+      },
+      "Física": {
+        area: "Ciências da Natureza e suas Tecnologias",
+        questions: [
+          { q: 'Unidade de força no SI:', opts: ['Newton', 'Joule', 'Watt', 'Pascal'], correct: 0, exp: 'A unidade de força é o Newton (N).' },
+          { q: 'A velocidade da luz no vácuo é aproximadamente:', opts: ['3×10⁸ m/s', '3×10⁶ m/s', '3×10¹⁰ m/s', '3×10⁴ m/s'], correct: 0, exp: 'A velocidade da luz é 3×10⁸ m/s.' },
+          { q: 'A energia cinética depende da:', opts: ['Massa e velocidade', 'Massa e altura', 'Altura e velocidade', 'Força e tempo'], correct: 0, exp: 'Energia cinética = (m×v²)/2, depende de massa e velocidade.' },
+          { q: 'A aceleração da gravidade na Terra é:', opts: ['9,8 m/s²', '9,8 m/s', '9,8 km/h', '9,8 m²/s'], correct: 0, exp: 'A aceleração da gravidade é 9,8 m/s².' },
+          { q: 'A primeira lei de Newton é a:', opts: ['Inércia', 'F=ma', 'Ação e reação', 'Gravitação'], correct: 0, exp: 'A 1ª lei de Newton é a lei da inércia.' },
+          { q: 'O som se propaga mais rápido no:', opts: ['Sólido', 'Líquido', 'Gás', 'Vácuo'], correct: 0, exp: 'O som se propaga mais rapidamente em meios sólidos.' },
+          { q: 'A energia potencial gravitacional depende da:', opts: ['Massa e altura', 'Massa e velocidade', 'Velocidade e altura', 'Força e tempo'], correct: 0, exp: 'Energia potencial = m×g×h, depende de massa e altura.' },
+          { q: 'A carga elétrica do elétron é:', opts: ['-1,6×10⁻¹⁹ C', '+1,6×10⁻¹⁹ C', '0', '1,6×10⁻¹⁹ kg'], correct: 0, exp: 'A carga do elétron é -1,6×10⁻¹⁹ C.' },
+          { q: 'A corrente elétrica é medida em:', opts: ['Ampère', 'Volt', 'Ohm', 'Watt'], correct: 0, exp: 'A corrente elétrica é medida em ampères (A).' },
+          { q: 'A resistência elétrica é medida em:', opts: ['Ohm', 'Volt', 'Ampère', 'Watt'], correct: 0, exp: 'A resistência elétrica é medida em ohms (Ω).' },
+          { q: 'A potência é medida em:', opts: ['Watt', 'Joule', 'Newton', 'Volt'], correct: 0, exp: 'A potência é medida em watts (W).' },
+          { q: 'O trabalho é medido em:', opts: ['Joule', 'Newton', 'Watt', 'Pascal'], correct: 0, exp: 'O trabalho é medido em joules (J).' }
+        ]
+      },
+      "Matemática": {
+        area: "Matemática e suas Tecnologias",
+        questions: [
+          { q: '2x + 6 = 16, x = ?', opts: ['4', '5', '6', '7'], correct: 1, exp: '2x = 10 → x = 5.' },
+          { q: 'Área do retângulo 8×5:', opts: ['40', '30', '20', '15'], correct: 0, exp: 'Área = 8×5 = 40.' },
+          { q: '√81 é igual a:', opts: ['7', '8', '9', '10'], correct: 2, exp: '√81 = 9, pois 9×9 = 81.' },
+          { q: '20% de 200 é:', opts: ['20', '30', '40', '50'], correct: 2, exp: '20% de 200 = 200×0,2 = 40.' },
+          { q: 'A soma dos ângulos internos de um triângulo é:', opts: ['90°', '180°', '270°', '360°'], correct: 1, exp: 'A soma dos ângulos internos de um triângulo é 180°.' },
+          { q: 'Qual o valor de 3⁴?', opts: ['27', '64', '81', '243'], correct: 2, exp: '3⁴ = 3×3×3×3 = 81.' },
+          { q: 'A área do círculo de raio 3 é (π≈3,14):', opts: ['9,42', '18,84', '28,26', '56,52'], correct: 2, exp: 'Área = π×r² = 3,14×9 = 28,26.' },
+          { q: 'Média de 4, 6, 8, 10:', opts: ['6', '7', '8', '9'], correct: 1, exp: 'Soma = 28, média = 28/4 = 7.' },
+          { q: 'O que é uma função linear?', opts: ['y = ax + b', 'y = ax²', 'y = a/x', 'y = log x'], correct: 0, exp: 'Função linear é da forma y = ax + b.' },
+          { q: 'x² = 49, x = ?', opts: ['5', '6', '7', '8'], correct: 2, exp: '√49 = 7 (ou -7).' },
+          { q: 'Perímetro de um quadrado de lado 5:', opts: ['15', '20', '25', '30'], correct: 1, exp: 'Perímetro = 4×5 = 20.' },
+          { q: 'Probabilidade de sair cara no lançamento de uma moeda:', opts: ['1/2', '1/3', '1/4', '1/6'], correct: 0, exp: 'A probabilidade é 1/2 (cara ou coroa).' }
+        ]
+      }
+    };
+
+    // Lista de disciplinas
+    const disciplinaKeys = Object.keys(questionsDB);
+
+    // ---------- ESTADO ----------
+    let currentDisciplina = '';
+    let currentIndex = 0;
+    let isAnswered = false;
+    let selectedIndex = null;
+
+    // Elementos
+    const gradeContainer = document.getElementById('gradeContainer');
+    const quizPanel = document.getElementById('quizPanel');
+    const btnVoltar = document.getElementById('btnVoltar');
+    const disciplinaTitulo = document.getElementById('disciplinaTitulo');
+    const subArea = document.getElementById('subArea');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const feedbackTitle = document.getElementById('feedbackTitle');
+    const feedbackExplication = document.getElementById('feedbackExplication');
+    const progressDisplay = document.getElementById('progressDisplay');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartDisciplinaBtn = document.getElementById('restartDisciplinaBtn');
+
+    // ---------- RENDERIZAR GRADE ----------
+    function renderGrade() {
+      gradeContainer.innerHTML = '';
+      disciplinaKeys.forEach(disciplina => {
+        const card = document.createElement('div');
+        card.className = 'card-disciplina';
+        const emojiMap = {
+          "Língua Portuguesa": "📖", "Literatura": "📝", "Inglês": "🇬🇧", "Espanhol": "🇪🇸",
+          "Artes": "🎨", "Educação Física": "🏋️", "Tecnologias da Informação": "💻",
+          "História": "🏛️", "Geografia": "🌍", "Filosofia": "🧠", "Sociologia": "👥",
+          "Biologia": "🧬", "Química": "⚗️", "Física": "⚛️", "Matemática": "📐"
+        };
+        const emoji = emojiMap[disciplina] || "📌";
+        card.innerHTML = `
+          <span class="emoji">${emoji}</span>
+          ${disciplina}
+          <span class="area-label">${questionsDB[disciplina].area.split(' ')[0]}</span>
+        `;
+        card.dataset.disciplina = disciplina;
+        card.addEventListener('click', () => abrirDisciplina(disciplina));
+        gradeContainer.appendChild(card);
+      });
+    }
+
+    // ---------- ABRIR DISCIPLINA ----------
+    function abrirDisciplina(disciplina) {
+      currentDisciplina = disciplina;
+      currentIndex = 0;
+      isAnswered = false;
+      selectedIndex = null;
+
+      gradeContainer.style.display = 'none';
+      quizPanel.classList.add('active');
+
+      const data = questionsDB[disciplina];
+      disciplinaTitulo.textContent = disciplina;
+      subArea.textContent = `Área: ${data.area}`;
+
+      renderQuestion(disciplina, currentIndex);
+    }
+
+    // ---------- RENDERIZAR PERGUNTA ----------
+    function renderQuestion(disciplina, index) {
+      const data = questionsDB[disciplina];
+      const questions = data.questions;
+      if (index >= questions.length) {
+        questionText.textContent = '🎉 Parabéns! Você concluiu todas as perguntas desta disciplina.';
+        optionsContainer.innerHTML = '';
+        feedbackBox.classList.remove('show');
+        progressDisplay.textContent = `${questions.length} / ${questions.length}`;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      const q = questions[index];
+      questionText.textContent = q.q;
+      isAnswered = false;
+      selectedIndex = null;
+      feedbackBox.classList.remove('show');
+      nextBtn.disabled = true;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      let html = '';
+      q.opts.forEach((opt, idx) => {
+        html += `
+          <button class="option-btn" data-index="${idx}">
+            <span class="letter">${letters[idx]}</span>
+            ${opt}
+          </button>
+        `;
+      });
+      optionsContainer.innerHTML = html;
+
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', optionClickHandler);
+      });
+
+      progressDisplay.textContent = `${index + 1} / ${questions.length}`;
+    }
+
+    // ---------- CLICK NAS OPÇÕES ----------
+    function optionClickHandler(e) {
+      const btn = e.currentTarget;
+      if (isAnswered) return;
+
+      const data = questionsDB[currentDisciplina];
+      const questions = data.questions;
+      const q = questions[currentIndex];
+      const correctIndex = q.correct;
+      const selectedIdx = parseInt(btn.dataset.index, 10);
+      selectedIndex = selectedIdx;
+      isAnswered = true;
+      nextBtn.disabled = false;
+
+      document.querySelectorAll('.option-btn').forEach(b => {
+        b.classList.add('disabled-opt');
+        b.removeEventListener('click', optionClickHandler);
+      });
+
+      const allBtns = document.querySelectorAll('.option-btn');
+      allBtns.forEach((b, idx) => {
+        if (idx === correctIndex) b.classList.add('correct');
+        else if (idx === selectedIdx && idx !== correctIndex) b.classList.add('wrong');
+      });
+
+      const isCorrect = (selectedIdx === correctIndex);
+      const correctLetter = ['A','B','C','D'][correctIndex];
+      const correctText = q.opts[correctIndex];
+      feedbackTitle.textContent = isCorrect ? '✅ Correta!' : '❌ Incorreta.';
+      feedbackExplication.innerHTML = `
+        <strong>Resposta correta: ${correctLetter} – ${correctText}</strong><br>
+        ${q.exp}
+      `;
+      feedbackBox.classList.add('show');
+    }
+
+    // ---------- PRÓXIMA ----------
+    function nextQuestion() {
+      if (!isAnswered) {
+        alert('Responda à pergunta antes de avançar.');
+        return;
+      }
+      const data = questionsDB[currentDisciplina];
+      const questions = data.questions;
+      if (currentIndex + 1 >= questions.length) {
+        currentIndex++;
+        renderQuestion(currentDisciplina, currentIndex);
+        nextBtn.disabled = true;
+        return;
+      }
+      currentIndex++;
+      renderQuestion(currentDisciplina, currentIndex);
+    }
+
+    // ---------- REINICIAR ----------
+    function restartDisciplina() {
+      if (!currentDisciplina) return;
+      currentIndex = 0;
+      isAnswered = false;
+      selectedIndex = null;
+      renderQuestion(currentDisciplina, currentIndex);
+    }
+
+    // ---------- VOLTAR ----------
+    function voltarGrade() {
+      quizPanel.classList.remove('active');
+      gradeContainer.style.display = 'grid';
+      currentDisciplina = '';
+      currentIndex = 0;
+      isAnswered = false;
+      selectedIndex = null;
+    }
+
+    // Event Listeners
+    btnVoltar.addEventListener('click', voltarGrade);
+    nextBtn.addEventListener('click', nextQuestion);
+    restartDisciplinaBtn.addEventListener('click', restartDisciplina);
+
+    // Inicializar
+    renderGrade();
+  })();
+</script>
+</body>
+</html>
